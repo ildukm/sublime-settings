@@ -1,0 +1,79 @@
+%YAML 1.2
+---
+# SSH config syntax highlighting for Sublime Text (~/.ssh/config)
+name: SSH Config
+file_extensions:
+  - ssh_config
+  - sshd_config
+scope: source.ssh-config
+
+# 확장자 없는 ~/.ssh/config 자동 인식용
+first_line_match: '^\s*(?i:Host|Match|Include)\s'
+
+contexts:
+  main:
+    - include: comments
+    - include: blocks
+    - include: options
+
+  comments:
+    - match: '^\s*(#.*)$'
+      captures:
+        1: comment.line.number-sign.ssh-config
+
+  # Host / Match: 블록 시작. 뒤의 패턴은 호스트 별칭
+  blocks:
+    - match: '^\s*((?i:Host|Match))\b'
+      captures:
+        1: keyword.declaration.section.ssh-config
+      push:
+        - meta_scope: meta.section.ssh-config
+        - match: '$'
+          pop: true
+        - match: '#.*$'
+          scope: comment.line.number-sign.ssh-config
+        - match: '!'
+          scope: keyword.operator.logical.ssh-config
+        - match: '\S+'
+          scope: entity.name.section.ssh-config
+
+  # 키워드 + 값 (예: HostName foo, User=dev)
+  options:
+    - match: '^\s*([A-Za-z]+)\s*(=)?'
+      captures:
+        1: variable.other.member.key.ssh-config
+        2: keyword.operator.assignment.ssh-config
+      push: value
+
+  value:
+    - meta_scope: meta.value.ssh-config
+    - match: '$'
+      pop: true
+    - match: '#.*$'
+      scope: comment.line.number-sign.ssh-config
+    - match: '"[^"]*"'
+      scope: string.quoted.double.ssh-config
+    # %h, %p 같은 토큰
+    - match: '%[a-zA-Z%]'
+      scope: constant.character.escape.ssh-config
+    # yes / no 등
+    - match: '\b(?i:yes|no|ask|confirm|auto|none|any)\b'
+      scope: constant.language.boolean.ssh-config
+    # ~/.ssh/id_rsa 같은 경로
+    - match: '~?/[\w./\-]+'
+      scope: string.other.path.ssh-config
+    # host:port (LocalForward 대상 등) - 호스트와 포트를 나눠 칠함
+    - match: '([\w.\-]+)(:)(\d+)\b'
+      captures:
+        1: string.unquoted.host.ssh-config
+        2: punctuation.separator.ssh-config
+        3: constant.numeric.port.ssh-config
+    # 포트 번호 등 숫자
+    - match: '\b\d+\b'
+      scope: constant.numeric.ssh-config
+    # -W 같은 옵션 플래그 (ProxyCommand 안)
+    - match: '(?<!\S)--?[A-Za-z][\w\-]*'
+      scope: variable.parameter.flag.ssh-config
+    # 나머지 (호스트명, 사용자명 등)
+    - match: '\S+'
+      scope: string.unquoted.value.ssh-config
