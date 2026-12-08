@@ -4,5 +4,6 @@
 !.gitignore
 !Preferences.sublime-settings
 !Default (OSX).sublime-keymap
+!auto_reveal.py
 !AWS Config.sublime-syntax
 !SSH Config.sublime-syntax
