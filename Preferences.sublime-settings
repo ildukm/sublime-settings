@@ -8,4 +8,7 @@
 		"Vintage",
 	],
 	"index_files": true,
+	"binary_file_patterns": [
+		"node_modules/"
+	]
 }
