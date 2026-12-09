@@ -4,6 +4,7 @@
 !.gitignore
 !Preferences.sublime-settings
 !Default (OSX).sublime-keymap
+!Default (OSX).sublime-mousemap
 !auto_reveal.py
 !AWS Config.sublime-syntax
 !SSH Config.sublime-syntax
